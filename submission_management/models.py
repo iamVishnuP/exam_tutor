@@ -1,0 +1,33 @@
+from django.db import models
+
+from accounts.models import User
+from assesment_management.models import Assesment
+
+
+class Submission(models.Model):
+
+    student = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="submissions"
+    )
+
+    assessment = models.ForeignKey(
+        Assesment,
+        on_delete=models.CASCADE,
+        related_name="submissions"
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+
+        constraints = [
+            models.UniqueConstraint(
+                fields=["student", "assessment"],
+                name="unique_student_assessment_submission"
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.student.username} - {self.assessment.title}"
