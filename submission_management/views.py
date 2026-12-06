@@ -1,15 +1,20 @@
 from django.shortcuts import get_object_or_404
 
-from rest_framework.generics import ListAPIView, CreateAPIView,RetrieveAPIView
-from rest_framework import authentication,permissions
-from rest_framework.exceptions import ValidationError
+
+from rest_framework.generics import ListAPIView,CreateAPIView,RetrieveAPIView,UpdateAPIView
+from rest_framework import authentication, permissions
+from rest_framework.exceptions import ValidationError, PermissionDenied
+
+
+from datetime import datetime, date, timedelta
 
 from submission_management.models import Submission
 from submission_management.serializers import SubmissionSerializer
+from submission_management.permissions import IsStudent
 
 from assesment_management.models import Assesment
 
-from submission_management.permissions import IsStudent, IsTutor
+
 
 
 class SubmissionListView(ListAPIView):
@@ -28,11 +33,9 @@ class SubmissionListView(ListAPIView):
 
             return Submission.objects.filter(assessment__trainer=self.request.user)
 
-       
 
 
 class SubmissionCreateView(CreateAPIView):
-
 
     authentication_classes = [authentication.TokenAuthentication]
     permission_classes = [IsStudent]
@@ -42,20 +45,41 @@ class SubmissionCreateView(CreateAPIView):
 
         assessment_id = self.kwargs.get("pk")
 
-        assessment_obj = get_object_or_404(
-            Assesment,
-            id=assessment_id
+        assessment_obj = get_object_or_404(Assesment,id=assessment_id)
+
+        #custom logic
+
+        current_datetime = datetime.now()
+
+        exam_start = datetime.combine(
+            assessment_obj.exam_date,
+            assessment_obj.start_time
         )
+
+        exam_end = datetime.combine(
+            assessment_obj.exam_date,
+            assessment_obj.end_time
+        )
+
+        if current_datetime < exam_start:
+            raise ValidationError({
+                "message": "The assessment has not started yet."
+            })
+
+        if current_datetime >= exam_end:
+            raise ValidationError({
+                "message": "The assessment has already ended."
+            })
+
+        
 
         if Submission.objects.filter(student=self.request.user,assessment=assessment_obj).exists():
-            raise ValidationError({"message": "You have already submitted this assessment."})
 
+            raise ValidationError({
+                "message": "You have already started this assessment."
+            })
 
-
-        return serializer.save(
-            student=self.request.user,
-            assessment=assessment_obj
-        )
+        serializer.save(student=self.request.user, assessment=assessment_obj)
 
 
 class SubmissionRetrieveView(RetrieveAPIView):
@@ -66,6 +90,29 @@ class SubmissionRetrieveView(RetrieveAPIView):
 
     def get_queryset(self):
 
-        return Submission.objects.filter(
-            student=self.request.user
-        )
+        return Submission.objects.filter(student=self.request.user)
+
+
+
+class SubmissionSubmitView(UpdateAPIView):
+
+    serializer_class = SubmissionSerializer
+
+    authentication_classes = [authentication.TokenAuthentication]
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    http_method_names = ['patch']
+
+    def get_queryset(self):
+
+        if self.request.user.role == 'student':
+            # raise PermissionDenied(
+            #     "Only students can complete submissions."
+            # )
+
+            return Submission.objects.filter(student=self.request.user,status='in_progress')
+
+    def perform_update(self, serializer):
+
+        serializer.save(status='submitted',submitted_at=datetime.now())

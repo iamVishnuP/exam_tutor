@@ -50,16 +50,21 @@ class AssesmentRetreiveUpdateDeleteView(APIView):
 
     def get(self,request,pk=None):
         qs=get_object_or_404(Assesment,id=pk)
+        self.check_object_permissions(self.request, qs)
+
         serializer_instance=AssesmentSerializer(qs)
         return Response(serializer_instance.data)
 
     def put(self,request,pk=None):
         form_data=request.data
         instance=get_object_or_404(Assesment,id=pk)
+        self.check_object_permissions(self.request, instance)
+
         serializer_instance=AssesmentSerializer(data=form_data,instance=instance)
 
-        #custom logic
         if serializer_instance.is_valid():
+            #custom logic
+
             start_time=serializer_instance.validated_data.get('start_time',instance.start_time)
 
             exam_date=serializer_instance.validated_data.get('exam_date',instance.exam_date)
@@ -69,13 +74,7 @@ class AssesmentRetreiveUpdateDeleteView(APIView):
             end_date_time=datetime.combine(exam_date,start_time)+timedelta(hours=duration)
 
             end_time=end_date_time.time()
-            
-        
-
-        
-
-            
-        
+   
             serializer_instance.save(end_time=end_time)
             return Response(serializer_instance.data)
         else:
@@ -83,5 +82,7 @@ class AssesmentRetreiveUpdateDeleteView(APIView):
 
     def delete(self,request,pk=None):
         instance=get_object_or_404(Assesment,id=pk)
+        self.check_object_permissions(self.request, instance)
+
         instance.delete()
         return Response({"message":"deleted"})

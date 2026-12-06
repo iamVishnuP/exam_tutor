@@ -18,6 +18,18 @@ class Submission(models.Model):
         related_name="submissions"
     )
 
+    STATUS_CHOICES = [
+        ("in progress", "In Progress"),
+        ("submitted", "Submitted"),
+    ]
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="in_progress"
+    )
+
+
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

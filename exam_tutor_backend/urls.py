@@ -20,7 +20,7 @@ from rest_framework.authtoken.views import ObtainAuthToken
 from accounts.views import TutorSignUpView,TutorRetreieveUpdateView, StudentSignUpView,StudentRetreiveUpdateView
 from assesment_management.views import AssesmentListCreateView,AssesmentRetreiveUpdateDeleteView
 from question_management.views import QuestionCreateView,QuestionRetreiveUpdateDeleteView
-from submission_management.views import SubmissionListView, SubmissionCreateView,SubmissionRetrieveView
+from submission_management.views import SubmissionListView, SubmissionCreateView,SubmissionRetrieveView,SubmissionSubmitView
 from answer_management.views import AnswerListCreateView,AnswerRetrieveUpdateView
 
 urlpatterns = [
@@ -55,6 +55,7 @@ urlpatterns = [
     path('student/submissions/',SubmissionListView.as_view()),
     path('student/submissions/<int:pk>/',SubmissionRetrieveView.as_view()),
     path('student/assessments/<int:pk>/submission/',SubmissionCreateView.as_view()),
+    path("student/submissions/<int:pk>/submit/",SubmissionSubmitView.as_view()),
 
     #answer
     path("student/submissions/<int:pk>/answers/",AnswerListCreateView.as_view()),
