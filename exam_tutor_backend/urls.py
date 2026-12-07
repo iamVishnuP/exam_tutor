@@ -21,7 +21,9 @@ from accounts.views import TutorSignUpView,TutorRetreieveUpdateView, StudentSign
 from assesment_management.views import AssesmentListCreateView,AssesmentRetreiveUpdateDeleteView
 from question_management.views import QuestionCreateView,QuestionRetreiveUpdateDeleteView
 from submission_management.views import SubmissionListView, SubmissionCreateView,SubmissionRetrieveView,SubmissionSubmitView
-from answer_management.views import AnswerListCreateView,AnswerRetrieveUpdateView
+from answer_management.views import AnswerListView,AnswerRetrieveUpdateView,AnswerCreateView
+from evaluation_management.views import EvaluationCreateView,EvaluationRetrieveUpdateView
+from result_management.views import ResultCreateView,RetrieveAPIView,ResultListView,ResultPublishView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -58,9 +60,22 @@ urlpatterns = [
     path("student/submissions/<int:pk>/submit/",SubmissionSubmitView.as_view()),
 
     #answer
-    path("student/submissions/<int:pk>/answers/",AnswerListCreateView.as_view()),
-    # path("student/submissions/<int:submission_id>/answers/",AnswerCreateView.as_view()),
+    path("student/submissions/<int:pk>/answers/",AnswerListView.as_view()),
+    path("student/submissions/<int:submission_id>/questions/<int:question_id>/answer/",AnswerCreateView.as_view()),
     path("student/submissions/<int:submission_id>/answers/<int:pk>/",AnswerRetrieveUpdateView.as_view()),
+
+
+    # evaluation
+
+     path("answers/<int:pk>/evaluations/",EvaluationCreateView.as_view()),
+     path("evaluations/<int:pk>/",EvaluationRetrieveUpdateView.as_view()),
+
+     #result
+
+    path('submission/<int:pk>/results/',ResultCreateView.as_view()),
+    path('results/',ResultListView.as_view()),
+    path('result/<int:pk>/',RetrieveAPIView.as_view()),
+    path('results/<int:pk>/publish/',ResultPublishView.as_view()),
     
     
 

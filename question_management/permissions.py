@@ -1,8 +1,7 @@
 from rest_framework.permissions import BasePermission
 
 
-class IsAssessmentOwner(BasePermission):
+class IsOwner(BasePermission):
 
     def has_object_permission(self, request, view, obj):
-
         return obj.assessment.trainer == request.user

@@ -15,36 +15,43 @@ from submission_management.permissions import IsStudent
 from question_management.models import Question
 
 
-class AnswerListCreateView(ListAPIView, CreateAPIView):
+
+class AnswerListView(ListAPIView):
 
     authentication_classes = [authentication.TokenAuthentication]
     permission_classes = [IsStudent]
     serializer_class = AnswerSerializer
 
-    
-
     def get_queryset(self):
 
-        submission_id = self.kwargs.get("pk")
+        submission_id = self.kwargs.get("submission_id")
 
-        submission_obj = get_object_or_404(Submission,id=submission_id,student=self.request.user)
+        return Answer.objects.filter(submission_id=submission_id,submission__student=self.request.user)
 
-        return Answer.objects.filter(submission=submission_obj)
+
+class AnswerCreateView(CreateAPIView):
+
+    authentication_classes = [authentication.TokenAuthentication]
+    permission_classes = [IsStudent]
+    serializer_class = AnswerSerializer
 
     def perform_create(self, serializer):
 
-        submission_id = self.kwargs.get("pk")
-        
-        submission_obj = get_object_or_404(Submission,id=submission_id,student=self.request.user)
+        submission_id = self.kwargs.get("submission_id")
 
-        if submission_obj.status != "in_progress":
-            raise ValidationError(
-                {"message": "This examination has already been submitted."}
-            )
+        question_id = self.kwargs.get("question_id")
 
-        question_obj = serializer.validated_data.get("question")
+        submission_obj = get_object_or_404(
+            Submission,
+            id=submission_id,
+            student=self.request.user
+        )
 
-        question_obj = get_object_or_404(Question,id=question_obj.id,assessment=submission_obj.assessment)
+        question_obj = get_object_or_404(
+            Question,
+            id=question_id,
+            assessment=submission_obj.assessment
+        )
 
         if Answer.objects.filter(
             submission=submission_obj,
@@ -55,7 +62,11 @@ class AnswerListCreateView(ListAPIView, CreateAPIView):
                 {"message": "You have already answered this question."}
             )
 
-        serializer.save(submission=submission_obj)
+        serializer.save(
+            submission=submission_obj,
+            question=question_obj
+        )
+        
 
 
 class AnswerRetrieveUpdateView(RetrieveAPIView, UpdateAPIView):

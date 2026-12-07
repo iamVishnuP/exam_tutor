@@ -5,10 +5,10 @@ from rest_framework import authentication
 
 from question_management.serializers import QuestionSerializer
 from question_management.models import Question
-from question_management.permissions import IsAssessmentOwner
+
 
 from assesment_management.models import Assesment
-from assesment_management.permissions import IsOwner
+from question_management.permissions import IsOwner
 
 
 
@@ -38,7 +38,7 @@ class QuestionRetreiveUpdateDeleteView(RetrieveAPIView,UpdateAPIView,DestroyAPIV
 
     authentication_classes = [authentication.TokenAuthentication]
 
-    permission_classes = [IsOwner, IsAssessmentOwner]
+    permission_classes = [IsOwner]
 
     def get_queryset(self):
 

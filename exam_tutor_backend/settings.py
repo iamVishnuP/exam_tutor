@@ -25,6 +25,8 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # SECURITY WARNING: keep the secret key used in production secret!
 SECRET_KEY = os.getenv("SECRET_KEY")
 
+
+
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
@@ -50,6 +52,8 @@ INSTALLED_APPS = [
     'submission_management',
     'answer_management',
     "corsheaders",
+    'evaluation_management',
+    'result_management',
     
 
     
@@ -176,7 +180,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_THROTTLE_RATES': {
         'anon': '10/day',
-        'user': '3/m'
+        'user': '100/m'
     }
 }
 
@@ -188,7 +192,9 @@ AUTHENTICATION_BACKENDS={
 }
 
 
+# gemini api key
 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 
 
 

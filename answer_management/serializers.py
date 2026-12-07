@@ -8,6 +8,6 @@ class AnswerSerializer(serializers.ModelSerializer):
     class Meta:
         model=Answer
         fields='__all__'
-        read_only_fields=["id","submission","created_at","updated_at"]
+        read_only_fields=["id","submission","question","created_at","updated_at"]
 
 
