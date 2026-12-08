@@ -19,7 +19,7 @@ class Submission(models.Model):
     )
 
     STATUS_CHOICES = [
-        ("in progress", "In Progress"),
+        ("in_progress", "In Progress"),
         ("submitted", "Submitted"),
     ]
 
@@ -31,6 +31,8 @@ class Submission(models.Model):
 
 
     created_at = models.DateTimeField(auto_now_add=True)
+
+    submitted_at = models.DateTimeField(null=True,blank=True)
 
     class Meta:
 

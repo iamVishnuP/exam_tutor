@@ -24,7 +24,7 @@ class AnswerListView(ListAPIView):
 
     def get_queryset(self):
 
-        submission_id = self.kwargs.get("submission_id")
+        submission_id = self.kwargs.get("pk")
 
         return Answer.objects.filter(submission_id=submission_id,submission__student=self.request.user)
 

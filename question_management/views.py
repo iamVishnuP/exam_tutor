@@ -32,6 +32,7 @@ class QuestionCreateView(CreateAPIView):
         serializer.save(assessment=assesment_object)
 
 
+
 class QuestionRetreiveUpdateDeleteView(RetrieveAPIView,UpdateAPIView,DestroyAPIView):
 
     serializer_class = QuestionSerializer

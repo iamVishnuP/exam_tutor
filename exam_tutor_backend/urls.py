@@ -23,7 +23,7 @@ from question_management.views import QuestionCreateView,QuestionRetreiveUpdateD
 from submission_management.views import SubmissionListView, SubmissionCreateView,SubmissionRetrieveView,SubmissionSubmitView
 from answer_management.views import AnswerListView,AnswerRetrieveUpdateView,AnswerCreateView
 from evaluation_management.views import EvaluationCreateView,EvaluationRetrieveUpdateView
-from result_management.views import ResultCreateView,RetrieveAPIView,ResultListView,ResultPublishView
+from result_management.views import ResultCreateView,ResultRetrieveView,ResultListView,ResultPublishView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -74,7 +74,7 @@ urlpatterns = [
 
     path('submission/<int:pk>/results/',ResultCreateView.as_view()),
     path('results/',ResultListView.as_view()),
-    path('result/<int:pk>/',RetrieveAPIView.as_view()),
+    path('result/<int:pk>/',ResultRetrieveView.as_view()),
     path('results/<int:pk>/publish/',ResultPublishView.as_view()),
     
     

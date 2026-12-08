@@ -68,9 +68,15 @@ class ResultCreateView(CreateAPIView):
                 "All answers must be evaluated before generating the result."
             )
 
+        if Result.objects.filter(submission=submission).exists():
+             raise ValidationError( "A result has already been generated for this submission.")
+
         total_marks = answers.aggregate(total=Sum('evaluation__marks_awarded')).get('total') 
 
         maximum_marks = submission.assessment.questions.aggregate(total=Sum('marks')).get('total')
+
+        if not maximum_marks or maximum_marks <= 0:
+             raise ValidationError("Cannot generate result because the assessment has no valid maximum marks.")
 
         
 
@@ -133,5 +139,6 @@ class ResultPublishView(UpdateAPIView):
             )
 
         serializer.save(
-            published_at=datetime.now()
+            published_at=datetime.now(),
+            is_published=True
         )      

@@ -7,6 +7,7 @@ from rest_framework.exceptions import ValidationError, PermissionDenied
 
 
 from datetime import datetime, date, timedelta
+from django.utils import timezone
 
 from submission_management.models import Submission
 from submission_management.serializers import SubmissionSerializer
@@ -100,7 +101,7 @@ class SubmissionSubmitView(UpdateAPIView):
 
     authentication_classes = [authentication.TokenAuthentication]
 
-    permission_classes = [permissions.IsAuthenticated]
+    permission_classes = [IsStudent]
 
     http_method_names = ['patch']
 
@@ -115,4 +116,4 @@ class SubmissionSubmitView(UpdateAPIView):
 
     def perform_update(self, serializer):
 
-        serializer.save(status='submitted',submitted_at=datetime.now())
+        serializer.save(status='submitted',submitted_at=timezone.now())
