@@ -9,7 +9,7 @@ class ResultSerializer(serializers.ModelSerializer):
         model = Result
 
         fields = '__all__'
-           
+
         read_only_fields = [
             'id',
             'submission',

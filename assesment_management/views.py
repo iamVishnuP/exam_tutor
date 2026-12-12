@@ -6,7 +6,7 @@ from rest_framework import authentication,permissions
 
 from assesment_management.models import Assesment
 from assesment_management.serializers import AssesmentSerializer
-from assesment_management.permissions import IsOwner
+from accounts.permissions import IsTutor
 
 from datetime import datetime,timedelta
 
@@ -14,7 +14,7 @@ from datetime import datetime,timedelta
 
 class AssesmentListCreateView(APIView):
     authentication_classes=[authentication.TokenAuthentication]
-    permission_classes=[IsOwner]
+    permission_classes=[IsTutor]
     def get(self,request):
         qs= Assesment.objects.filter(trainer=request.user)
         serialzer_instance= AssesmentSerializer(qs,many=True)
@@ -46,7 +46,7 @@ class AssesmentListCreateView(APIView):
 
 class AssesmentRetreiveUpdateDeleteView(APIView):
     authentication_classes=[authentication.TokenAuthentication]
-    permission_classes=[IsOwner]
+    permission_classes=[IsTutor]
 
     def get(self,request,pk=None):
         qs=get_object_or_404(Assesment,id=pk)

@@ -6,7 +6,7 @@ from answer_management.models import Answer
 
 from evaluation_management.models import Evaluation
 from evaluation_management.serializers import EvaluationSerializer
-from evaluation_management.permissions import IsTutor
+from accounts.permissions import IsTutor
 
 
 class EvaluationCreateView(CreateAPIView):

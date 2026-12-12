@@ -31,6 +31,18 @@ class Result(models.Model):
         default=0
     )
 
+
+    EVALUATION_SOURCE_CHOICES = [
+    ('tutor', 'Tutor Evaluation'),
+    ('ai', 'AI Evaluation')
+]
+
+    evaluation_source = models.CharField(
+    max_length=10,
+    choices=EVALUATION_SOURCE_CHOICES,
+    default='tutor'
+    )
+
     evaluated_by = models.ForeignKey(
         User,
         on_delete=models.SET_NULL,

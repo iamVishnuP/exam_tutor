@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from submission_management.models import Submission
 from submission_management.serializers import SubmissionSerializer
-from submission_management.permissions import IsStudent
+from accounts.permissions import IsStudent
 
 from assesment_management.models import Assesment
 

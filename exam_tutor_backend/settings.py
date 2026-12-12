@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     "corsheaders",
     'evaluation_management',
     'result_management',
+    'ai_evaluation'
     
 
     
@@ -195,6 +196,9 @@ AUTHENTICATION_BACKENDS={
 # gemini api key
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+
+
+GEMINI_MODEL = os.getenv("GEMINI_MODEL")
 
 
 

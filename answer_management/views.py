@@ -10,7 +10,7 @@ from answer_management.models import Answer
 from answer_management.serializers import AnswerSerializer
 
 from submission_management.models import Submission
-from submission_management.permissions import IsStudent
+from accounts.permissions import IsStudent
 
 from question_management.models import Question
 

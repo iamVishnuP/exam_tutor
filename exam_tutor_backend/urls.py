@@ -24,6 +24,7 @@ from submission_management.views import SubmissionListView, SubmissionCreateView
 from answer_management.views import AnswerListView,AnswerRetrieveUpdateView,AnswerCreateView
 from evaluation_management.views import EvaluationCreateView,EvaluationRetrieveUpdateView
 from result_management.views import ResultCreateView,ResultRetrieveView,ResultListView,ResultPublishView
+from ai_evaluation.views import AIEvaluationCreateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -68,6 +69,7 @@ urlpatterns = [
     # evaluation
 
      path("answers/<int:pk>/evaluations/",EvaluationCreateView.as_view()),
+     path("answers/<int:pk>/ai-evaluation/",AIEvaluationCreateView.as_view()),
      path("evaluations/<int:pk>/",EvaluationRetrieveUpdateView.as_view()),
 
      #result
