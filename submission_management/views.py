@@ -6,7 +6,7 @@ from rest_framework import authentication, permissions
 from rest_framework.exceptions import ValidationError, PermissionDenied
 
 
-from datetime import datetime, date, timedelta
+from datetime import datetime,timedelta
 from django.utils import timezone
 
 from submission_management.models import Submission
@@ -50,16 +50,17 @@ class SubmissionCreateView(CreateAPIView):
 
         #custom logic
 
-        current_datetime = datetime.now()
+        current_datetime = timezone.localtime()
 
-        exam_start = datetime.combine(
-            assessment_obj.exam_date,
-            assessment_obj.start_time
+        exam_start = timezone.make_aware(
+            datetime.combine(
+                assessment_obj.exam_date,
+                assessment_obj.start_time
+            )
         )
 
-        exam_end = datetime.combine(
-            assessment_obj.exam_date,
-            assessment_obj.end_time
+        exam_end = exam_start + timedelta(
+            hours=assessment_obj.duration
         )
 
         if current_datetime < exam_start:
@@ -99,7 +100,9 @@ class SubmissionSubmitView(UpdateAPIView):
 
     serializer_class = SubmissionSerializer
 
-    authentication_classes = [authentication.TokenAuthentication]
+    authentication_classes = [
+        authentication.TokenAuthentication
+    ]
 
     permission_classes = [IsStudent]
 
@@ -107,13 +110,22 @@ class SubmissionSubmitView(UpdateAPIView):
 
     def get_queryset(self):
 
-        if self.request.user.role == 'student':
-            # raise PermissionDenied(
-            #     "Only students can complete submissions."
-            # )
-
-            return Submission.objects.filter(student=self.request.user,status='in_progress')
+        return Submission.objects.filter(
+            student=self.request.user,
+            status='in_progress'
+        )
 
     def perform_update(self, serializer):
 
-        serializer.save(status='submitted',submitted_at=timezone.now())
+        submission = serializer.instance
+
+        if submission.status != 'in_progress':
+
+            raise ValidationError(
+                "This submission has already been submitted."
+            )
+
+        serializer.save(
+            status='submitted',
+            submitted_at=timezone.now()
+        )

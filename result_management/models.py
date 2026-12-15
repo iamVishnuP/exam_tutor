@@ -37,11 +37,7 @@ class Result(models.Model):
     ('ai', 'AI Evaluation')
 ]
 
-    evaluation_source = models.CharField(
-    max_length=10,
-    choices=EVALUATION_SOURCE_CHOICES,
-    default='tutor'
-    )
+   
 
     evaluated_by = models.ForeignKey(
         User,

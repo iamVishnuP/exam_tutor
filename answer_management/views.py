@@ -47,6 +47,10 @@ class AnswerCreateView(CreateAPIView):
             student=self.request.user
         )
 
+        if submission_obj.status != "in_progress":
+
+            raise ValidationError({"message": "You cannot answer after submitting the assessment."})
+
         question_obj = get_object_or_404(
             Question,
             id=question_id,

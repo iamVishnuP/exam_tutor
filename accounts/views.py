@@ -9,6 +9,8 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import authentication,permissions
 
+from accounts.permissions import IsTutor
+
 # Create your views here.
 
 class TutorSignUpView(CreateAPIView):
@@ -19,7 +21,7 @@ class TutorSignUpView(CreateAPIView):
 class TutorRetreieveUpdateView(APIView):
 
     authentication_classes=[authentication.TokenAuthentication]
-    permission_classes=[permissions.IsAuthenticated]
+    permission_classes=[IsTutor]
 
     def get(self,request):
 

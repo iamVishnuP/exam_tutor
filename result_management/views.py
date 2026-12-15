@@ -1,19 +1,24 @@
-from rest_framework.generics import ListAPIView,CreateAPIView,RetrieveAPIView,UpdateAPIView
-from rest_framework import authentication,permissions
-from rest_framework.exceptions import ValidationError, NotFound
-
+from decimal import Decimal
 
 from django.utils import timezone
 from django.db.models import Sum
+from django.shortcuts import get_object_or_404
+
+from rest_framework.generics import (
+    ListAPIView,
+    CreateAPIView,
+    RetrieveAPIView,
+    UpdateAPIView
+)
+
+from rest_framework import authentication, permissions
+from rest_framework.exceptions import ValidationError
 
 from submission_management.models import Submission
-
 from result_management.models import Result
 from result_management.serializers import ResultSerializer
 
-from accounts.permissions  import IsTutor
-
-from ai_evaluation.models import AIEvaluation
+from accounts.permissions import IsTutor
 
 
 class ResultListView(ListAPIView):
@@ -21,7 +26,6 @@ class ResultListView(ListAPIView):
     serializer_class = ResultSerializer
 
     authentication_classes = [authentication.TokenAuthentication]
-
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
@@ -39,85 +43,96 @@ class ResultListView(ListAPIView):
                 is_published=True
             )
 
-        
+        return Result.objects.none()
+
+
 class ResultCreateView(CreateAPIView):
 
     serializer_class = ResultSerializer
 
     authentication_classes = [authentication.TokenAuthentication]
-
     permission_classes = [IsTutor]
 
     def perform_create(self, serializer):
 
         submission_id = self.kwargs.get('pk')
 
-        #try:
-        submission = Submission.objects.get(
-                id=submission_id,
-                assessment__trainer=self.request.user,
-                status='submitted'
-            )
-        # except Submission.DoesNotExist:
-        #     raise NotFound("Submission not found or not accessible.")
+        # Retrieve submission belonging to this tutor
+        submission = get_object_or_404(
+            Submission,
+            id=submission_id,
+            assessment__trainer=self.request.user,
+            status='submitted'
+        )
 
-        answers = submission.answers.all()
-
-        if not answers.exists():
-            raise ValidationError("This submission has no answers.")
-
-        evaluation_source = serializer.validated_data.get('evaluation_source')
-
-        if evaluation_source == 'tutor':
-
-            # if answers.filter(evaluation__isnull=True).exists():
-            #     raise ValidationError(
-            #         "All answers must have tutor evaluations before generating the result."
-            #     )
-
-            total_marks = answers.aggregate(total=Sum('evaluation__marks_awarded')).get('total')
-
-        elif evaluation_source == 'ai':
-
-            # if answers.filter(
-            #     ai_evaluations__isnull=True
-            # ).exists():
-            #     raise ValidationError(
-            #         "All answers must have AI evaluations before generating the result."
-            #     )
-
-            if answers.filter(
-                ai_evaluation__status__in=['pending', 'processing', 'failed']).exists():
-                raise ValidationError(
-                    "All answers must have completed AI evaluations before generating the result."
-                )
-
-            total_marks = answers.aggregate(total=Sum('ai_evaluation__suggested_marks')).get('total')
-            # The latest completed AI evaluation is used. 
-        else:
-            raise ValidationError("Invalid evaluation source.")
-
+        # Check whether a result already exists
         if Result.objects.filter(submission=submission).exists():
+
             raise ValidationError(
                 "A result has already been generated for this submission."
             )
 
-        maximum_marks = submission.assessment.questions.aggregate(total=Sum('marks')).get('total')
+        # Retrieve all answers belonging to the submission
+        answers = submission.answers.all()
 
-        if not maximum_marks or maximum_marks <= 0:
+        for answer in answers:
+
+            if not hasattr(answer, 'evaluation'):
+                raise ValidationError("All answers must be evaluated.")
+
+            if answer.evaluation.marks_awarded < 0:
+                raise ValidationError("Marks cannot be negative.")
+
+            if answer.evaluation.marks_awarded > answer.question.marks:
+                raise ValidationError("Marks cannot exceed maximum question marks.")
+
+        if not answers.exists():
+
+            raise ValidationError(
+                "This submission has no answers."
+            )
+
+        # Check whether every submitted answer has an evaluation
+        if answers.filter(evaluation__isnull=True).exists():
+
+            raise ValidationError(
+                "All submitted answers must be evaluated before generating the result."
+            )
+
+        # Calculate total marks from unified Evaluation model
+        total_marks = answers.aggregate(
+            total=Sum('evaluation__marks_awarded')
+        )['total']
+
+        if total_marks is None:
+
+            raise ValidationError(
+                "Unable to calculate total marks."
+            )
+
+        # Calculate maximum marks from all assessment questions
+        maximum_marks = submission.assessment.questions.aggregate(
+            total=Sum('marks')
+        )['total']
+
+        if maximum_marks is None or maximum_marks <= 0:
+
             raise ValidationError(
                 "Cannot generate result because the assessment has no valid maximum marks."
             )
 
-        if total_marks is None:
-            raise ValidationError(
-                "Unable to calculate total marks for this submission.")
+        # Convert values to Decimal for accurate calculation
+        total_marks = Decimal(str(total_marks))
+        maximum_marks = Decimal(str(maximum_marks))
 
-        percentage = (total_marks / maximum_marks) * 100
+        # Calculate percentage
+        percentage = (
+            (total_marks / maximum_marks) * Decimal('100')
+        ).quantize(Decimal('0.01'))
 
+        # Create result
         serializer.save(
             submission=submission,
-            evaluation_source=evaluation_source,
             total_marks=total_marks,
             maximum_marks=maximum_marks,
             percentage=percentage,
@@ -130,7 +145,6 @@ class ResultRetrieveView(RetrieveAPIView):
     serializer_class = ResultSerializer
 
     authentication_classes = [authentication.TokenAuthentication]
-
     permission_classes = [permissions.IsAuthenticated]
 
     def get_queryset(self):
@@ -148,13 +162,14 @@ class ResultRetrieveView(RetrieveAPIView):
                 is_published=True
             )
 
+        return Result.objects.none()
+
 
 class ResultPublishView(UpdateAPIView):
 
     serializer_class = ResultSerializer
 
     authentication_classes = [authentication.TokenAuthentication]
-
     permission_classes = [IsTutor]
 
     http_method_names = ['patch']
@@ -168,6 +183,7 @@ class ResultPublishView(UpdateAPIView):
     def perform_update(self, serializer):
 
         if serializer.instance.is_published:
+
             raise ValidationError(
                 "Result is already published."
             )
@@ -175,4 +191,4 @@ class ResultPublishView(UpdateAPIView):
         serializer.save(
             published_at=timezone.now(),
             is_published=True
-        )      
+        )

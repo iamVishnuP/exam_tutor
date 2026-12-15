@@ -49,7 +49,7 @@ class AssesmentRetreiveUpdateDeleteView(APIView):
     permission_classes=[IsTutor]
 
     def get(self,request,pk=None):
-        qs=get_object_or_404(Assesment,id=pk)
+        qs=get_object_or_404(Assesment,id=pk,trainer=self.request.user)
         self.check_object_permissions(self.request, qs)
 
         serializer_instance=AssesmentSerializer(qs)
@@ -57,7 +57,7 @@ class AssesmentRetreiveUpdateDeleteView(APIView):
 
     def put(self,request,pk=None):
         form_data=request.data
-        instance=get_object_or_404(Assesment,id=pk)
+        instance=get_object_or_404(Assesment,id=pk,trainer=self.request.user)
         self.check_object_permissions(self.request, instance)
 
         serializer_instance=AssesmentSerializer(data=form_data,instance=instance)
@@ -81,7 +81,7 @@ class AssesmentRetreiveUpdateDeleteView(APIView):
             return Response(serializer_instance.errors)
 
     def delete(self,request,pk=None):
-        instance=get_object_or_404(Assesment,id=pk)
+        instance=get_object_or_404(Assesment,id=pk,trainer=self.request.user)
         self.check_object_permissions(self.request, instance)
 
         instance.delete()

@@ -2,6 +2,7 @@ from django.shortcuts import get_object_or_404
 
 from rest_framework.generics import CreateAPIView,RetrieveAPIView,UpdateAPIView,DestroyAPIView
 from rest_framework import authentication
+from rest_framework.permissions import IsAuthenticated
 
 from question_management.serializers import QuestionSerializer
 from question_management.models import Question
