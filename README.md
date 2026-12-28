@@ -216,8 +216,4 @@ Key settings in [settings.py](file:///c:/Users/Vishnu%20P/Desktop/dev_exam_tutor
 
 ---
 
-## Roadmap / Notes
 
-- Replace SQLite with PostgreSQL for production.
-- Move secrets out of local `.env` and into a secure secret manager.
-- Add automated tests for the evaluation and result workflows.
